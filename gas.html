@@ -4,97 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gas">
+<meta name="color-scheme" content="dark">
 <title>Gas</title>
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--mu:#6e6e73;--ac:#0a84ff;--ln:#e5e5ea;--rail:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mu:#98989d;--ln:#2c2c2e;--rail:#111}}
+:root{--bg:#0e0e0e;--tx:#ececec;--mu:#76767b;--ln:#2a2a2c;--ac:#ececec;--red:#e0716b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{font:16px -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex}
-nav{width:72px;flex:none;background:var(--rail);border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:4px;padding:calc(env(safe-area-inset-top) + 12px) 6px calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 6px)}
-nav button{background:none;border:0;border-radius:12px;padding:10px 2px;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
-nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--ac);background:rgba(10,132,255,.12)}
-main{flex:1;min-width:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px)}
-h1{font-size:26px;margin:0 0 12px}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
-label:first-child{margin-top:0}
-input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px}
-.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
-.btn{width:100%;margin-top:14px;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600}
-.btn.sec{background:var(--bg);color:var(--ac);border:1px solid var(--ln);margin-top:8px}
-.btn.del{background:none;color:#ff453a;border:0;width:auto;margin:0;padding:4px 8px;font-weight:400}
-.big{font-size:28px;font-weight:700}.mu{color:var(--mu);font-size:13px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.stats .card{margin:0}
-.it{padding:10px 0;border-bottom:1px solid var(--ln)}
-.it:last-child{border:0}
-.it .top{display:flex;justify-content:space-between;gap:8px}
-.chart{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:8px}
-.chart div{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px;position:relative}
-.chart div.top{background:#ff9f0a}
-.xl{display:flex;gap:3px;font-size:9px;color:var(--mu)}.xl span{flex:1;text-align:center}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:17px/1.4 -apple-system,system-ui,sans-serif;letter-spacing:.04em}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:36px;padding:calc(env(safe-area-inset-top) + 14px) 22px 14px;border-bottom:1px solid var(--ln)}
+header .burger{background:none;border:0;padding:6px 0;color:var(--tx);width:32px}
+header .burger svg{width:32px;height:24px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none;display:block}
+header h1{margin:0;font-size:22px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+main{padding:28px 22px calc(env(safe-area-inset-bottom) + 40px);max-width:640px;margin:0 auto}
 .sec{display:none}.sec.on{display:block}
-@media print{nav,.noprint{display:none!important}body{display:block;background:#fff;color:#000}main{overflow:visible;padding:0}.sec{display:none!important}.sec.on{display:block!important}.card{border:1px solid #ccc}}
+.eyebrow{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--mu);margin:0 0 22px}
+.mu{color:var(--mu)}
+p.mu{margin:0 0 28px;font-size:18px;line-height:1.55}
+.btn{display:block;width:100%;background:none;color:var(--tx);border:1.5px solid var(--ln);border-radius:20px;padding:24px 16px;font:inherit;font-size:20px;letter-spacing:.06em;text-align:center;margin-bottom:22px}
+.btn.red{color:var(--red)}
+.btn:active{background:#1a1a1c}
+hr{border:0;border-top:1.5px solid var(--ln);margin:34px 0}
+.count{text-align:center;color:var(--mu);font-size:20px;margin-top:40px}
+label{display:block;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--mu);margin:20px 0 8px}
+input,select{width:100%;font:inherit;font-size:18px;color:var(--tx);background:none;border:1.5px solid var(--ln);border-radius:16px;padding:16px;color-scheme:dark}
+.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}
+.it{padding:16px 0;border-bottom:1px solid var(--ln)}
+.it .top{display:flex;justify-content:space-between;gap:8px}
+.it .x{background:none;border:0;color:var(--red);font:inherit;font-size:14px;padding:0 0 0 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
+.stat{border:1.5px solid var(--ln);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:26px;font-weight:600;letter-spacing:0}
+.stat span{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--mu)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px;margin:10px 0 4px}
+.chart div{flex:1;background:var(--ac);opacity:.75;border-radius:3px 3px 0 0;min-height:2px}
+.chart div.top{background:#ff9f0a;opacity:1}
+.xl{display:flex;gap:3px;font-size:9px;color:var(--mu);margin-bottom:26px}.xl span{flex:1;text-align:center}
+/* menu a sinistra */
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.2s;z-index:9}
+#dr{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#141416;border-right:1px solid var(--ln);transform:translateX(-100%);transition:.22s;z-index:10;padding:calc(env(safe-area-inset-top) + 28px) 0 24px}
+body.open #ov{opacity:1;pointer-events:auto}body.open #dr{transform:none}
+#dr .mt{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--mu);padding:0 26px 18px}
+#dr button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:inherit;font-size:20px;letter-spacing:.1em;padding:18px 26px;text-transform:uppercase}
+#dr button.on{background:#1f1f22}
+@media print{header,#dr,#ov,.noprint{display:none!important}html,body{background:#fff;color:#000}.stat,input,select{border-color:#bbb}.sec{display:none!important}.sec.on{display:block!important}.it,.mu,.stat span{color:#333}}
 </style>
 </head>
 <body>
-<nav id="nav">
- <button data-t="letture" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Letture</button>
- <button data-t="mese"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mese</button>
- <button data-t="dati"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Dati</button>
-</nav>
+<header>
+ <button class="burger" id="bg" aria-label="Menu"><svg viewBox="0 0 32 24"><path d="M2 4h28M2 12h20M2 20h28"/></svg></button>
+ <h1 id="ttl">Letture</h1>
+</header>
+<div id="ov"></div>
+<div id="dr">
+ <div class="mt">Gas</div>
+ <button data-t="letture" class="on">Letture</button>
+ <button data-t="mese">Mese</button>
+ <button data-t="prezzo">Prezzo</button>
+ <button data-t="dati">Dati</button>
+</div>
 <main>
 <section id="letture" class="sec on">
- <h1>Letture</h1>
- <div class="card">
-  <label>Data</label><input type="date" id="d">
-  <label>Lettura contatore (Smc)</label><input type="number" id="r" inputmode="decimal" step="0.001" placeholder="es. 1234.567">
-  <div class="row">
-   <div><label>Temp. acqua (°C)</label><input type="number" id="w" inputmode="decimal" step="0.5" placeholder="es. 45"></div>
-   <div><label>Temp. termosifoni (°C)</label><input type="number" id="t" inputmode="decimal" step="0.5" placeholder="es. 20"></div>
-  </div>
-  <label>Note</label><input id="n" placeholder="facoltativo">
-  <button class="btn" id="add">Salva lettura</button>
+ <div class="eyebrow">Nuova lettura</div>
+ <label style="margin-top:0">Data</label><input type="date" id="d">
+ <label>Lettura contatore (Smc)</label><input type="number" id="r" inputmode="decimal" step="0.001" placeholder="es. 1234.567">
+ <div class="row">
+  <div><label>Acqua (°C)</label><input type="number" id="w" inputmode="decimal" step="0.5" placeholder="45"></div>
+  <div><label>Termosifoni (°C)</label><input type="number" id="t" inputmode="decimal" step="0.5" placeholder="20"></div>
  </div>
- <div class="card" id="last"></div>
- <button class="btn sec" id="jl">Esporta dati inseriti (JSON)</button>
+ <label>Note</label><input id="n" placeholder="facoltativo">
+ <button class="btn" id="add" style="margin-top:26px">Salva lettura</button>
+ <hr>
+ <div class="eyebrow">Ultime letture</div>
+ <div id="last"></div>
 </section>
 
 <section id="mese" class="sec">
- <h1>Mese</h1>
- <select id="m" style="margin-bottom:12px"></select>
+ <select id="m" style="margin-bottom:24px"></select>
  <div class="stats">
-  <div class="card"><div class="mu">Consumo</div><div class="big" id="sm">0</div><div class="mu">Smc</div></div>
-  <div class="card"><div class="mu">Costo</div><div class="big" id="sc">0</div><div class="mu">€</div></div>
-  <div class="card"><div class="mu">Acqua media</div><div class="big" id="sw">–</div><div class="mu">°C</div></div>
-  <div class="card"><div class="mu">Termosifoni media</div><div class="big" id="st">–</div><div class="mu">°C</div></div>
+  <div class="stat"><span>Consumo Smc</span><b id="sm">0</b></div>
+  <div class="stat"><span>Costo €</span><b id="sc">0</b></div>
+  <div class="stat"><span>Acqua media °C</span><b id="sw">–</b></div>
+  <div class="stat"><span>Termosifoni °C</span><b id="st">–</b></div>
  </div>
- <div class="card"><div class="mu">Consumo per giorno (Smc) — in arancione il massimo</div><div class="chart" id="ch"></div><div class="xl" id="xl"></div></div>
- <div class="card" id="list"></div>
- <div class="noprint"><button class="btn" id="pdf">Esporta PDF del mese</button><button class="btn sec" id="mjson">Esporta mese (JSON)</button><button class="btn sec" id="mcsv">Esporta mese (CSV)</button></div>
+ <div class="eyebrow">Consumo per giorno</div>
+ <div class="chart" id="ch"></div><div class="xl" id="xl"></div>
+ <div id="list"></div>
+ <div class="noprint" style="margin-top:28px">
+  <button class="btn" id="pdf">Esporta PDF del mese</button>
+  <button class="btn" id="mcsv">Esporta mese (.csv)</button>
+ </div>
+</section>
+
+<section id="prezzo" class="sec">
+ <div class="eyebrow">Condizioni di prezzo (bolletta)</div>
+ <label style="margin-top:0">Vendita + rete + oneri (€/Smc, IVA esclusa)</label><input type="number" id="cv" inputmode="decimal" step="0.000001">
+ <label>Accise + addizionale (€/Smc)</label><input type="number" id="ca" inputmode="decimal" step="0.000001">
+ <label>Quota fissa (€/mese, IVA esclusa)</label><input type="number" id="cf" inputmode="decimal" step="0.01">
+ <label>IVA (%)</label><input type="number" id="ci" inputmode="decimal" step="1">
+ <p class="mu" id="cu" style="font-size:15px;margin:18px 0 0"></p>
+ <button class="btn" id="sp" style="margin-top:26px">Salva condizioni</button>
 </section>
 
 <section id="dati" class="sec">
- <h1>Dati</h1>
- <div class="card">
-  <div class="mu">Condizioni di prezzo (da bolletta)</div>
-  <label>Quota consumi: vendita + rete + oneri (€/Smc, IVA esclusa)</label><input type="number" id="cv" inputmode="decimal" step="0.000001">
-  <label>Accise + addizionale regionale (€/Smc)</label><input type="number" id="ca" inputmode="decimal" step="0.000001">
-  <label>Quota fissa (€/mese, IVA esclusa)</label><input type="number" id="cf" inputmode="decimal" step="0.01">
-  <label>IVA (%)</label><input type="number" id="ci" inputmode="decimal" step="1">
-  <div class="mu" id="cu" style="margin-top:10px"></div>
-  <button class="btn sec" id="sp">Salva condizioni</button>
- </div>
- <div class="card">
-  <div class="mu">Esporta (si apre il foglio di condivisione: Salva su File, AirDrop, Mail…)</div><button class="btn sec" id="ex">Backup completo (JSON)</button>
-  <button class="btn sec" id="csv">Tutte le letture (CSV, apribile in Excel)</button>
-  <label style="margin-top:14px">Importa JSON</label><input type="file" id="im" accept=".json">
- </div>
- <div class="card"><button class="btn del" id="rs" style="color:#ff453a">Cancella tutti i dati</button></div>
+ <div class="eyebrow">Backup</div>
+ <p class="mu">I dati restano solo su questo telefono. Fai ogni tanto un backup e salvalo nell'app File.</p>
+ <button class="btn" id="ex">Esporta backup (.json)</button>
+ <input type="file" id="im" accept=".json,application/json" hidden>
+ <button class="btn" id="imb">Importa backup</button>
+ <hr>
+ <button class="btn red" id="rs" style="margin:60px 0 0">Cancella tutti i dati</button>
+ <hr style="margin-top:60px">
+ <div class="count" id="cnt"></div>
 </section>
 </main>
 <script>
@@ -109,18 +130,22 @@ const f=(x,n=2)=>Number(x).toLocaleString('it-IT',{minimumFractionDigits:n,maxim
 const sorted=()=>[...D].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
 function withDelta(){const s=sorted();return s.map((e,i)=>({...e,c:i?Math.max(0,e.r-s[i-1].r):0,first:!i}))}
 $('d').value=new Date().toISOString().slice(0,10);
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on',x.id===b.dataset.t));
- if(b.dataset.t==='mese')renderMese();if(b.dataset.t==='dati')fillC();};
+const T={letture:'Letture',mese:'Mese',prezzo:'Prezzo',dati:'Dati'};
+const toggle=o=>document.body.classList.toggle('open',o);
+$('bg').onclick=()=>toggle(true);$('ov').onclick=()=>toggle(false);
+$('dr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+ document.querySelectorAll('#dr button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on',x.id===t));
+ $('ttl').textContent=T[t];toggle(false);scrollTo(0,0);
+ if(t==='mese')renderMese();if(t==='prezzo')fillC();if(t==='dati')$('cnt').textContent=D.length+' letture registrate';};
 $('add').onclick=()=>{const r=parseFloat($('r').value);if(!$('d').value||isNaN(r)){alert('Inserisci data e lettura');return}
  const num=v=>{const x=parseFloat(v);return isNaN(x)?null:x};
  D.push({id:Date.now(),d:$('d').value,r,w:num($('w').value),t:num($('t').value),n:$('n').value.trim()});
  save();['r','n'].forEach(i=>$(i).value='');renderLast();};
+const line=e=>`<div class="mu" style="font-size:15px">${e.first?'prima lettura':'+'+f(e.c,3)+' Smc'} · acqua ${e.w??'–'}° · termosifoni ${e.t??'–'}°${e.n?' · '+e.n:''}</div>`;
 function renderLast(){const x=withDelta().slice(-5).reverse();
- $('last').innerHTML='<div class="mu">Ultime letture</div>'+(x.length?x.map(e=>`<div class="it"><div class="top"><b>${e.d}</b><span>${f(e.r,3)} Smc</span></div><div class="mu">${e.first?'prima lettura':'+'+f(e.c,3)+' Smc'} · acqua ${e.w??'–'}° · termosifoni ${e.t??'–'}°${e.n?' · '+e.n:''}</div></div>`).join(''):'<div class="mu" style="padding-top:8px">Nessuna lettura</div>');}
-function months(){return [...new Set(D.map(e=>e.d.slice(0,7)))].sort().reverse()}
-function renderMese(){const ms=months();const sel=$('m');const cur=sel.value;
+ $('last').innerHTML=x.length?x.map(e=>`<div class="it"><div class="top"><b>${e.d}</b><span>${f(e.r,3)} Smc</span></div>${line(e)}</div>`).join(''):'<div class="mu">Nessuna lettura</div>';}
+function renderMese(){const ms=[...new Set(D.map(e=>e.d.slice(0,7)))].sort().reverse();const sel=$('m');const cur=sel.value;
  sel.innerHTML=ms.map(m=>`<option>${m}</option>`).join('')||'<option>–</option>';if(ms.includes(cur))sel.value=cur;
  const m=sel.value;const all=withDelta().filter(e=>e.d.startsWith(m));
  const tot=all.reduce((a,e)=>a+e.c,0);
@@ -130,24 +155,22 @@ function renderMese(){const ms=months();const sel=$('m');const cur=sel.value;
  const [y,mo]=m.split('-').map(Number);const nd=new Date(y||2026,mo||1,0).getDate();
  const days=Array(nd).fill(0);all.forEach(e=>{days[+e.d.slice(8)-1]+=e.c});
  const mx=Math.max(...days,0.0001);
- $('ch').innerHTML=days.map((v,i)=>`<div class="${v===mx&&v>0?'top':''}" style="height:${v/mx*100}%" title="${i+1}: ${f(v,3)}"></div>`).join('');
+ $('ch').innerHTML=days.map((v,i)=>`<div class="${v===mx&&v>0?'top':''}" style="height:${v/mx*100}%"></div>`).join('');
  $('xl').innerHTML=days.map((_,i)=>`<span>${(i+1)%5===0||i===0?i+1:''}</span>`).join('');
- $('list').innerHTML=all.length?[...all].reverse().map(e=>`<div class="it"><div class="top"><b>${e.d}</b><span>${f(e.r,3)} Smc <button class="btn del" data-id="${e.id}">Elimina</button></span></div><div class="mu">${e.first?'prima lettura':'+'+f(e.c,3)+' Smc'} · acqua ${e.w??'–'}° · termosifoni ${e.t??'–'}°${e.n?' · '+e.n:''}</div></div>`).join(''):'<div class="mu">Nessuna lettura</div>';}
+ $('list').innerHTML=all.length?[...all].reverse().map(e=>`<div class="it"><div class="top"><b>${e.d}</b><span>${f(e.r,3)} Smc<button class="x noprint" data-id="${e.id}">elimina</button></span></div>${line(e)}</div>`).join(''):'<div class="mu">Nessuna lettura</div>';}
 $('m').onchange=renderMese;
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||!confirm('Eliminare la lettura?'))return;D=D.filter(x=>x.id!=b.dataset.id);save();renderMese();};
-function fillC(){$('cv').value=C.v;$('ca').value=C.a;$('cf').value=C.f;$('ci').value=C.i;$('cu').textContent='Prezzo al metro cubo con IVA: '+f(unit(),4)+' €/Smc + quota fissa con IVA '+f(C.f*(1+C.i/100))+' €/mese'}
+function fillC(){$('cv').value=C.v;$('ca').value=C.a;$('cf').value=C.f;$('ci').value=C.i;$('cu').textContent='Con IVA: '+f(unit(),4)+' €/Smc + quota fissa '+f(C.f*(1+C.i/100))+' €/mese'}
 $('sp').onclick=()=>{C={v:parseFloat($('cv').value)||0,a:parseFloat($('ca').value)||0,f:parseFloat($('cf').value)||0,i:parseFloat($('ci').value)||0};try{localStorage.setItem(KP,JSON.stringify(C))}catch(e){}fillC();alert('Condizioni salvate')};
-async function out(name,txt,type){const file=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}dl(name,txt,type)}
 const dl=(name,txt,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()};
-$('ex').onclick=()=>out('gas.json',JSON.stringify({D,C}),'application/json');
+async function out(name,txt,type){const file=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}dl(name,txt,type)}
+$('ex').onclick=()=>out('gas-backup.json',JSON.stringify({D,C},null,1),'application/json');
 const csvOf=l=>'data;lettura_smc;consumo_smc;temp_acqua;temp_termosifoni;note\n'+l.map(e=>[e.d,e.r,e.c,e.w??'',e.t??'',e.n].join(';')).join('\n');
-$('csv').onclick=()=>out('gas.csv',csvOf(withDelta()),'text/csv');
 $('mcsv').onclick=()=>{const m=$('m').value;out('gas-'+m+'.csv',csvOf(withDelta().filter(e=>e.d.startsWith(m))),'text/csv')};
-$('jl').onclick=()=>out('gas-dati.json',JSON.stringify({D,C},null,1),'application/json');
-$('mjson').onclick=()=>{const m=$('m').value;out('gas-'+m+'.json',JSON.stringify({D:D.filter(e=>e.d.startsWith(m)),C},null,1),'application/json')};
 $('pdf').onclick=()=>window.print();
-$('im').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);D=Array.isArray(j)?j:j.D;if(j.C){C=Object.assign({},DEF,j.C);try{localStorage.setItem(KP,JSON.stringify(C))}catch(x){}}save();alert('Importato');renderLast()}catch(x){alert('File non valido')}};r.readAsText(fl)};
-$('rs').onclick=()=>{if(confirm('Cancellare tutti i dati?')){D=[];save();renderLast()}};
+$('imb').onclick=()=>$('im').click();
+$('im').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);D=Array.isArray(j)?j:j.D;if(j.C){C=Object.assign({},DEF,j.C);try{localStorage.setItem(KP,JSON.stringify(C))}catch(x){}}save();$('cnt').textContent=D.length+' letture registrate';renderLast();alert('Backup importato')}catch(x){alert('File non valido')}};r.readAsText(fl);e.target.value=''};
+$('rs').onclick=()=>{if(confirm('Cancellare tutti i dati?')){D=[];save();renderLast();$('cnt').textContent='0 letture registrate'}};
 renderLast();
 </script>
 </body>
