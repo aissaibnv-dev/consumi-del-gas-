@@ -38,6 +38,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--b
 .chart div.top{background:#ff9f0a}
 .xl{display:flex;gap:3px;font-size:9px;color:var(--mu)}.xl span{flex:1;text-align:center}
 .sec{display:none}.sec.on{display:block}
+@media print{nav,.noprint{display:none!important}body{display:block;background:#fff;color:#000}main{overflow:visible;padding:0}.sec{display:none!important}.sec.on{display:block!important}.card{border:1px solid #ccc}}
 </style>
 </head>
 <body>
@@ -60,6 +61,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--b
   <button class="btn" id="add">Salva lettura</button>
  </div>
  <div class="card" id="last"></div>
+ <button class="btn sec" id="jl">Esporta dati inseriti (JSON)</button>
 </section>
 
 <section id="mese" class="sec">
@@ -73,6 +75,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--b
  </div>
  <div class="card"><div class="mu">Consumo per giorno (Smc) — in arancione il massimo</div><div class="chart" id="ch"></div><div class="xl" id="xl"></div></div>
  <div class="card" id="list"></div>
+ <div class="noprint"><button class="btn" id="pdf">Esporta PDF del mese</button><button class="btn sec" id="mjson">Esporta mese (JSON)</button><button class="btn sec" id="mcsv">Esporta mese (CSV)</button></div>
 </section>
 
 <section id="dati" class="sec">
@@ -87,8 +90,8 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--b
   <button class="btn sec" id="sp">Salva condizioni</button>
  </div>
  <div class="card">
-  <button class="btn sec" id="ex" style="margin-top:0">Esporta (JSON)</button>
-  <button class="btn sec" id="csv">Esporta (CSV)</button>
+  <div class="mu">Esporta (si apre il foglio di condivisione: Salva su File, AirDrop, Mail…)</div><button class="btn sec" id="ex">Backup completo (JSON)</button>
+  <button class="btn sec" id="csv">Tutte le letture (CSV, apribile in Excel)</button>
   <label style="margin-top:14px">Importa JSON</label><input type="file" id="im" accept=".json">
  </div>
  <div class="card"><button class="btn del" id="rs" style="color:#ff453a">Cancella tutti i dati</button></div>
@@ -134,9 +137,15 @@ $('m').onchange=renderMese;
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||!confirm('Eliminare la lettura?'))return;D=D.filter(x=>x.id!=b.dataset.id);save();renderMese();};
 function fillC(){$('cv').value=C.v;$('ca').value=C.a;$('cf').value=C.f;$('ci').value=C.i;$('cu').textContent='Prezzo al metro cubo con IVA: '+f(unit(),4)+' €/Smc + quota fissa con IVA '+f(C.f*(1+C.i/100))+' €/mese'}
 $('sp').onclick=()=>{C={v:parseFloat($('cv').value)||0,a:parseFloat($('ca').value)||0,f:parseFloat($('cf').value)||0,i:parseFloat($('ci').value)||0};try{localStorage.setItem(KP,JSON.stringify(C))}catch(e){}fillC();alert('Condizioni salvate')};
+async function out(name,txt,type){const file=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}dl(name,txt,type)}
 const dl=(name,txt,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()};
-$('ex').onclick=()=>dl('gas.json',JSON.stringify({D,C}),'application/json');
-$('csv').onclick=()=>dl('gas.csv','data;lettura_smc;consumo_smc;temp_acqua;temp_termosifoni;note\n'+withDelta().map(e=>[e.d,e.r,e.c,e.w??'',e.t??'',e.n].join(';')).join('\n'),'text/csv');
+$('ex').onclick=()=>out('gas.json',JSON.stringify({D,C}),'application/json');
+const csvOf=l=>'data;lettura_smc;consumo_smc;temp_acqua;temp_termosifoni;note\n'+l.map(e=>[e.d,e.r,e.c,e.w??'',e.t??'',e.n].join(';')).join('\n');
+$('csv').onclick=()=>out('gas.csv',csvOf(withDelta()),'text/csv');
+$('mcsv').onclick=()=>{const m=$('m').value;out('gas-'+m+'.csv',csvOf(withDelta().filter(e=>e.d.startsWith(m))),'text/csv')};
+$('jl').onclick=()=>out('gas-dati.json',JSON.stringify({D,C},null,1),'application/json');
+$('mjson').onclick=()=>{const m=$('m').value;out('gas-'+m+'.json',JSON.stringify({D:D.filter(e=>e.d.startsWith(m)),C},null,1),'application/json')};
+$('pdf').onclick=()=>window.print();
 $('im').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);D=Array.isArray(j)?j:j.D;if(j.C){C=Object.assign({},DEF,j.C);try{localStorage.setItem(KP,JSON.stringify(C))}catch(x){}}save();alert('Importato');renderLast()}catch(x){alert('File non valido')}};r.readAsText(fl)};
 $('rs').onclick=()=>{if(confirm('Cancellare tutti i dati?')){D=[];save();renderLast()}};
 renderLast();
