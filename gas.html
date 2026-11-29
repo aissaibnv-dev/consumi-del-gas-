@@ -49,7 +49,12 @@ body.open #ov{opacity:1;pointer-events:auto}body.open #dr{transform:none}
 #dr .mt{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--mu);padding:0 26px 18px}
 #dr button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:inherit;font-size:20px;letter-spacing:.1em;padding:18px 26px;text-transform:uppercase}
 #dr button.on{background:#1f1f22}
-@media print{header,#dr,#ov,.noprint{display:none!important}html,body{background:#fff;color:#000}.stat,input,select{border-color:#bbb}.sec{display:none!important}.sec.on{display:block!important}.it,.mu,.stat span{color:#333}}
+@media print{body>*:not(#report){display:none!important}html,body{background:#fff!important;color:#000!important;letter-spacing:0}#report{display:block!important;color:#000;font-size:12px;line-height:1.4;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#report{display:none}
+#report h2{font-size:20px;margin:0 0 2px}#report h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;margin:18px 0 6px;border-bottom:1px solid #000;padding-bottom:3px}
+#report table{width:100%;border-collapse:collapse}#report td,#report th{padding:3px 4px;border-bottom:1px solid #ddd;text-align:left;font-weight:400}#report td.r,#report th.r{text-align:right}#report th{font-weight:600}
+#report .sm{font-size:10px;color:#555}
+#report .bars{display:flex;align-items:flex-end;gap:2px;height:70px;border-bottom:1px solid #000}#report .bars i{flex:1;background:#444;display:block}#report .bars i.mx{background:#d9480f}
 </style>
 </head>
 <body>
@@ -100,8 +105,18 @@ body.open #ov{opacity:1;pointer-events:auto}body.open #dr{transform:none}
 </section>
 
 <section id="prezzo" class="sec">
+ <div class="eyebrow">Prezzo all'ingrosso (PSV)</div>
+ <div class="stat" style="margin-bottom:14px"><span>Ultimo PSV</span><b id="pl">–</b><span id="pd"></span></div>
+ <div class="stat" style="margin-bottom:18px"><span>Media del mese</span><b id="pa">–</b><span id="pm"></span></div>
+ <button class="btn" id="pup" style="margin-bottom:10px">Aggiorna da internet</button>
+ <p class="mu" id="pmsg" style="font-size:14px;margin:0 0 6px"></p>
+ <p class="mu" style="font-size:13px;margin:0">Fonte: quifinanza.it (PSV in €/Smc). Se la lettura online non riesce, i dati restano quelli salvati e puoi scrivere l'indice a mano qui sotto.</p>
+ <hr>
  <div class="eyebrow">Condizioni di prezzo (bolletta)</div>
- <label style="margin-top:0">Vendita + rete + oneri (€/Smc, IVA esclusa)</label><input type="number" id="cv" inputmode="decimal" step="0.000001">
+ <label style="margin-top:0">Indice PSV del mese (€/Smc)</label><input type="number" id="cp" inputmode="decimal" step="0.000001">
+ <label>Spread (€/Smc)</label><input type="number" id="cs" inputmode="decimal" step="0.000001">
+ <label>Adeguamento PCS (€/Smc)</label><input type="number" id="cpc" inputmode="decimal" step="0.000001">
+ <label>Rete + oneri di sistema (€/Smc)</label><input type="number" id="cr" inputmode="decimal" step="0.000001">
  <label>Accise + addizionale (€/Smc)</label><input type="number" id="ca" inputmode="decimal" step="0.000001">
  <label>Quota fissa (€/mese, IVA esclusa)</label><input type="number" id="cf" inputmode="decimal" step="0.01">
  <label>IVA (%)</label><input type="number" id="ci" inputmode="decimal" step="1">
@@ -121,12 +136,19 @@ body.open #ov{opacity:1;pointer-events:auto}body.open #dr{transform:none}
  <div class="count" id="cnt"></div>
 </section>
 </main>
+<div id="report"></div>
 <script>
 const K='gas_v2',KP='gas_cond';
 let D=[];try{D=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
-const DEF={v:1.448462,a:0.200987,f:4.33,i:22};
-let C=DEF;try{C=Object.assign({},DEF,JSON.parse(localStorage.getItem(KP)||'{}'))}catch(e){}
-const unit=()=>(C.v+C.a)*(1+C.i/100);
+const DEF={psv:0.93513,sp:0.1583,pcs:0.042227,rete:0.312308,a:0.200987,f:4.33,i:22};
+function norm(raw){const o=Object.assign({},DEF,raw||{});if(raw&&raw.v!=null&&raw.psv==null)o.psv=Math.round((raw.v-o.sp-o.pcs-o.rete)*1e6)/1e6;delete o.v;return o}
+let C;try{C=norm(JSON.parse(localStorage.getItem(KP)||'{}'))}catch(e){C=norm()}
+const vcost=()=>C.psv+C.sp+C.pcs+C.rete;
+const unit=()=>(vcost()+C.a)*(1+C.i/100);
+const PSV0={'2026-11-01':1.118,'2026-11-02':1.132,'2026-11-03':1.054,'2026-11-04':1.030,'2026-11-05':0.976,'2026-11-06':0.995,'2026-11-07':0.945,'2026-11-08':0.938,'2026-11-09':0.958,'2026-11-10':0.931,'2026-11-11':0.925,'2026-11-12':0.940,'2026-11-13':0.980,'2026-11-14':0.973,'2026-11-15':0.970,'2026-11-16':0.982,'2026-11-17':0.912,'2026-11-18':0.901,'2026-11-19':0.868,'2026-11-20':0.891,'2026-11-21':0.920,'2026-11-22':0.920,'2026-11-23':0.945,'2026-11-24':1.004,'2026-11-25':1.015,'2026-11-26':0.980,'2026-11-27':0.991};
+let PS=Object.assign({},PSV0);try{Object.assign(PS,JSON.parse(localStorage.getItem('gas_psv')||'{}'))}catch(e){}
+const BILL={num:'AGL2600874417',emis:'25/11/2026',per:'01/10/2026 – 31/10/2026',off:'Alperia Gas Home Promo (variabile, indice PSV)',cons:13,l0:664,l1:677,tot:31.44,qc:18.83,qf:4.33,acc:8.28,medio:1.448462,psv:0.935130,spr:0.158300,vend:14.77,rete:9.34,oneri:-0.95,accise:2.61,iva:5.67,scad:'15/12/2026'};
+function psvStat(m){const e=Object.entries(PS).filter(([k])=>k.startsWith(m)).sort();if(!e.length)return null;const v=e.map(x=>x[1]);return{avg:v.reduce((a,b)=>a+b,0)/v.length,min:Math.min(...v),max:Math.max(...v),n:v.length,last:v[v.length-1],lastd:e[e.length-1][0],e}}
 const $=i=>document.getElementById(i);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 const f=(x,n=2)=>Number(x).toLocaleString('it-IT',{minimumFractionDigits:n,maximumFractionDigits:n});
@@ -163,16 +185,49 @@ function renderMese(){const ms=[...new Set(D.map(e=>e.d.slice(0,7)))].sort().rev
  $('list').innerHTML=all.length?[...all].reverse().map(e=>`<div class="it"><div class="top"><b>${e.d}</b><span>${f(e.r,3)} Smc<button class="x noprint" data-id="${e.id}">elimina</button></span></div>${line(e)}</div>`).join(''):'<div class="mu">Nessuna lettura</div>';}
 $('m').onchange=renderMese;
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||!confirm('Eliminare la lettura?'))return;D=D.filter(x=>x.id!=b.dataset.id);save();renderMese();};
-function fillC(){$('cv').value=C.v;$('ca').value=C.a;$('cf').value=C.f;$('ci').value=C.i;$('cu').textContent='Con IVA: '+f(unit(),4)+' €/Smc + quota fissa '+f(C.f*(1+C.i/100))+' €/mese'}
-$('sp').onclick=()=>{C={v:parseFloat($('cv').value)||0,a:parseFloat($('ca').value)||0,f:parseFloat($('cf').value)||0,i:parseFloat($('ci').value)||0};try{localStorage.setItem(KP,JSON.stringify(C))}catch(e){}fillC();alert('Condizioni salvate')};
+function fillC(){$('cp').value=+C.psv.toFixed(6);$('cs').value=C.sp;$('cpc').value=C.pcs;$('cr').value=C.rete;$('ca').value=C.a;$('cf').value=C.f;$('ci').value=C.i;
+ $('cu').textContent='Quota consumi '+f(vcost(),6)+' €/Smc · con accise e IVA '+f(unit(),4)+' €/Smc + quota fissa '+f(C.f*(1+C.i/100))+' €/mese';
+ const all=psvStat(Object.keys(PS).sort().pop().slice(0,7));
+ if(all){$('pl').textContent=f(all.last,3)+' €/Smc';$('pd').textContent=' '+all.lastd;$('pa').textContent=f(all.avg,3)+' €/Smc';$('pm').textContent=' min '+f(all.min,3)+' · max '+f(all.max,3)}}
+$('sp').onclick=()=>{const g=i=>parseFloat($(i).value)||0;C={psv:g('cp'),sp:g('cs'),pcs:g('cpc'),rete:g('cr'),a:g('ca'),f:g('cf'),i:g('ci')};try{localStorage.setItem(KP,JSON.stringify(C))}catch(e){}fillC();alert('Condizioni salvate')};
+const MESI={gennaio:1,febbraio:2,marzo:3,aprile:4,maggio:5,giugno:6,luglio:7,agosto:8,settembre:9,ottobre:10,novembre:11,dicembre:12};
+async function fetchPSV(){const url='https://quifinanza.it/osservatorio-prezzi/prezzo-psv-gas-oggi/919996/';
+ const tries=[url,'https://api.allorigins.win/raw?url='+encodeURIComponent(url),'https://corsproxy.io/?'+encodeURIComponent(url)];
+ let txt=null;for(const u of tries){try{const r=await fetch(u);if(r.ok){const t=await r.text();if(/PSV/.test(t)){txt=t;break}}}catch(e){}}
+ if(!txt)return 0;let n=0,m;
+ const re=/(\d{2})\/(\d{2})\/(\d{4})\s*(\d,\d{3})/g;
+ while((m=re.exec(txt))){const v=parseFloat(m[4].replace(',','.'));if(v>0.2&&v<3){PS[m[3]+'-'+m[2]+'-'+m[1]]=v;n++}}
+ const q=txt.match(/pari a\s*\**\s*(\d,\d{3})\s*euro\/Smc[^.]{0,160}?relativo al (\d{1,2}) (\w+) (\d{4})/i);
+ if(q&&MESI[q[3].toLowerCase()]){const k=q[4]+'-'+String(MESI[q[3].toLowerCase()]).padStart(2,'0')+'-'+q[2].padStart(2,'0');PS[k]=parseFloat(q[1].replace(',','.'));n++}
+ if(n){try{localStorage.setItem('gas_psv',JSON.stringify(PS))}catch(e){}}return n}
+$('pup').onclick=async()=>{const b=$('pup');b.disabled=true;$('pmsg').textContent='Lettura in corso…';
+ const n=await fetchPSV();b.disabled=false;
+ if(!n){$('pmsg').textContent='Non riesco a leggere la fonte (rete o blocco del sito). Restano i dati già salvati: puoi inserire l\'indice a mano.';return}
+ const st=psvStat(Object.keys(PS).sort().pop().slice(0,7));C.psv=+st.avg.toFixed(6);try{localStorage.setItem(KP,JSON.stringify(C))}catch(e){}
+ fillC();$('pmsg').textContent='Aggiornato: media PSV del mese '+f(st.avg,3)+' €/Smc ('+st.n+' giorni, ultimo '+st.lastd+'). L\'indice delle condizioni è stato impostato su questa media.'};
+function buildReport(){
+ const m=$('m').value&&$('m').value!=='–'?$('m').value:new Date().toISOString().slice(0,7);
+ const all=withDelta().filter(e=>e.d.startsWith(m));const tot=all.reduce((a,e)=>a+e.c,0);
+ const avg=k=>{const v=all.map(e=>e[k]).filter(x=>x!=null);return v.length?f(v.reduce((a,b)=>a+b,0)/v.length,1)+' °C':'–'};
+ const stima=all.length?tot*unit()+C.f*(1+C.i/100):0;const ps=psvStat(m);const B=BILL;
+ const row=(a,b)=>`<tr><td>${a}</td><td class="r">${b}</td></tr>`;
+ let bars='';if(ps){const mx=ps.max;bars='<div class="bars">'+ps.e.map(([k,v])=>`<i class="${v===mx?'mx':''}" style="height:${(v-ps.min*0.9)/(mx-ps.min*0.9)*100}%"></i>`).join('')+'</div><div class="sm">PSV giornaliero (€/Smc), in arancione il massimo</div>'}
+ $('report').innerHTML=`<h2>Gas — riepilogo ${m}</h2><div class="sm">Generato il ${new Date().toLocaleDateString('it-IT')}</div>
+ <h3>Consumi del mese</h3><table>${row('Consumo registrato',f(tot,3)+' Smc')}${row('Temperatura acqua media',avg('w'))}${row('Temperatura termosifoni media',avg('t'))}${row('Costo stimato (condizioni correnti)',f(stima)+' €')}</table>
+ <table style="margin-top:8px"><tr><th>Data</th><th class="r">Lettura Smc</th><th class="r">Consumo</th><th class="r">Acqua</th><th class="r">Termosifoni</th><th>Note</th></tr>${all.map(e=>`<tr><td>${e.d}</td><td class="r">${f(e.r,3)}</td><td class="r">${e.first?'–':f(e.c,3)}</td><td class="r">${e.w??'–'}</td><td class="r">${e.t??'–'}</td><td>${e.n||''}</td></tr>`).join('')||'<tr><td colspan="6">Nessuna lettura</td></tr>'}</table>
+ <h3>Dati dalla bolletta Alperia n. ${B.num} del ${B.emis}</h3><table>${row('Offerta',B.off)}${row('Periodo di competenza',B.per)}${row('Letture contatore',B.l0+' → '+B.l1+' Smc')}${row('Consumo fatturato',f(B.cons,2)+' Smc')}${row('Spesa vendita gas',f(B.vend)+' €')}${row('Spesa per rete',f(B.rete)+' €')}${row('Oneri generali di sistema',f(B.oneri)+' €')}${row('Accise e addizionale',f(B.accise)+' €')}${row('IVA 22%',f(B.iva)+' €')}${row('Totale da pagare (scadenza '+B.scad+')','<b>'+f(B.tot)+' €</b>')}${row('Prezzo medio quota consumi',f(B.medio,6)+' €/Smc')}${row('Quota fissa',f(B.qf)+' €/mese')}${row('Costo tutto compreso',f(B.tot/B.cons,3)+' €/Smc')}</table>
+ <h3>Formula di vendita (contratto)</h3><table>${row('Indice PSV ottobre 2026 (PSVDA-HER-MM)',f(B.psv,6)+' €/Smc')}${row('Spread',f(B.spr,6)+' €/Smc')}${row('Adeguamento PCS','0,042227 €/Smc')}</table>
+ <h3>Mercato all'ingrosso PSV — ${m}</h3>${ps?`<table>${row('Ultimo valore ('+ps.lastd+')',f(ps.last,3)+' €/Smc')}${row('Media del mese ('+ps.n+' giorni)',f(ps.avg,3)+' €/Smc')}${row('Minimo / massimo',f(ps.min,3)+' / '+f(ps.max,3)+' €/Smc')}${row('Differenza media vs PSV bolletta ottobre',(ps.avg-B.psv>=0?'+':'')+f(ps.avg-B.psv,3)+' €/Smc')}${row('Stima prezzo vendita del mese (PSV medio + spread + PCS)',f(ps.avg+B.spr+0.042227,3)+' €/Smc')}</table>${bars}<div class="sm">Fonte: quifinanza.it (PSV €/Smc, fattore di conversione 0,01069). I siti di dati usano conversioni diverse da €/MWh: possibili scarti di qualche centesimo. Il valore ufficiale è quello della bolletta.</div>`:'<div>Nessun dato PSV per questo mese.</div>'}
+ <h3>Condizioni di prezzo usate nell'app</h3><table>${row('Quota consumi (PSV+spread+PCS+rete)',f(vcost(),6)+' €/Smc')}${row('Accise + addizionale',f(C.a,6)+' €/Smc')}${row('Quota fissa',f(C.f)+' €/mese')}${row('IVA',C.i+' %')}${row('Prezzo con accise e IVA',f(unit(),4)+' €/Smc')}</table>`}
+window.addEventListener('beforeprint',buildReport);
 const dl=(name,txt,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()};
 async function out(name,txt,type){const file=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}dl(name,txt,type)}
 $('ex').onclick=()=>out('gas-backup.json',JSON.stringify({D,C},null,1),'application/json');
 const csvOf=l=>'data;lettura_smc;consumo_smc;temp_acqua;temp_termosifoni;note\n'+l.map(e=>[e.d,e.r,e.c,e.w??'',e.t??'',e.n].join(';')).join('\n');
 $('mcsv').onclick=()=>{const m=$('m').value;out('gas-'+m+'.csv',csvOf(withDelta().filter(e=>e.d.startsWith(m))),'text/csv')};
-$('pdf').onclick=()=>window.print();
+$('pdf').onclick=()=>{buildReport();window.print()};
 $('imb').onclick=()=>$('im').click();
-$('im').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);D=Array.isArray(j)?j:j.D;if(j.C){C=Object.assign({},DEF,j.C);try{localStorage.setItem(KP,JSON.stringify(C))}catch(x){}}save();$('cnt').textContent=D.length+' letture registrate';renderLast();alert('Backup importato')}catch(x){alert('File non valido')}};r.readAsText(fl);e.target.value=''};
+$('im').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);D=Array.isArray(j)?j:j.D;if(j.C){C=norm(j.C);try{localStorage.setItem(KP,JSON.stringify(C))}catch(x){}}save();$('cnt').textContent=D.length+' letture registrate';renderLast();alert('Backup importato')}catch(x){alert('File non valido')}};r.readAsText(fl);e.target.value=''};
 $('rs').onclick=()=>{if(confirm('Cancellare tutti i dati?')){D=[];save();renderLast();$('cnt').textContent='0 letture registrate'}};
 renderLast();
 </script>
